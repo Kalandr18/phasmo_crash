@@ -1,0 +1,21 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with: { arch: x64 }
+      - name: build loader
+        run: cl /EHsc /O2 /std:c++20 /W3 loader.cpp /link /SUBSYSTEM:CONSOLE
+      - name: build dll
+        run: |
+          cmake -S . -B build -A x64
+          cmake --build build --config Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phasmo_crash
+          path: |
+            loader.exe
+            build/Release/phasmo_crash.dll
